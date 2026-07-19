@@ -35,7 +35,9 @@ enum ThemeColour: String, CaseIterable, Identifiable {
 
 extension Color {
     /// A soft fill derived from a theme colour, for card backgrounds.
-    func softFill(_ opacity: Double = 0.14) -> some View {
+    /// Returns a `Color` (not `some View`) so it can be used as a `ShapeStyle`
+    /// in `.background(_:in:)`.
+    func softFill(_ opacity: Double = 0.14) -> Color {
         self.opacity(opacity)
     }
 }

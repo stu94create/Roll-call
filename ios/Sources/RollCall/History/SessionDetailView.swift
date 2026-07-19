@@ -83,7 +83,7 @@ struct MemberHistoryView: View {
     let member: Member
     let group: Group
 
-    private var history: [(session: Session, status: AttendanceStatus)] {
+    private var history: [AttendanceStats.Entry] {
         AttendanceStats.marks(for: member, in: group)
     }
 
@@ -100,7 +100,7 @@ struct MemberHistoryView: View {
                 if history.isEmpty {
                     Text("No sessions recorded yet.").foregroundStyle(.secondary)
                 }
-                ForEach(history, id: \.session.id) { entry in
+                ForEach(history) { entry in
                     HStack {
                         Image(systemName: entry.status.symbolName)
                             .foregroundStyle(entry.status.tint)

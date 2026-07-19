@@ -5,11 +5,19 @@ import Foundation
 /// data.
 enum AttendanceStats {
 
+    /// One member's status in one session — a proper type (not a tuple) so it
+    /// works cleanly with `ForEach` and key paths.
+    struct Entry: Identifiable {
+        let session: Session
+        let status: AttendanceStatus
+        var id: UUID { session.id }
+    }
+
     /// A member's marks across a group's sessions, most recent first.
-    static func marks(for member: Member, in group: Group) -> [(session: Session, status: AttendanceStatus)] {
+    static func marks(for member: Member, in group: Group) -> [Entry] {
         group.sortedSessions.compactMap { session in
             guard let mark = session.allMarks.first(where: { $0.member?.id == member.id }) else { return nil }
-            return (session, mark.status)
+            return Entry(session: session, status: mark.status)
         }
     }
 
@@ -17,7 +25,7 @@ enum AttendanceStats {
     /// denominator (a sanctioned absence shouldn't count against you); `nil`
     /// when there are no countable sessions yet.
     static func rate(for member: Member, in group: Group) -> Double? {
-        let statuses = marks(for: member, in: group).map(\.status)
+        let statuses = marks(for: member, in: group).map { $0.status }
         let countable = statuses.filter { $0 != .excused }
         guard !countable.isEmpty else { return nil }
         let attended = countable.filter { $0.countsAsPresent }.count
@@ -27,7 +35,7 @@ enum AttendanceStats {
     /// Whether the member was absent (not excused) for each of the last `n`
     /// sessions they had a mark in. Used to surface "missed the last N".
     static func missedLast(_ n: Int, member: Member, in group: Group) -> Bool {
-        let recent = Array(marks(for: member, in: group).prefix(n)).map(\.status)
+        let recent = Array(marks(for: member, in: group).prefix(n)).map { $0.status }
         guard recent.count == n else { return false }
         return recent.allSatisfy { $0 == .absent }
     }
