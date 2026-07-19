@@ -100,7 +100,7 @@ struct SettingsView: View {
     }
 
     private var defaultBackupName: String {
-        "RollCall-Backup-\(Date.now.formatted(.iso8601.year().month().day()))"
+        "RollCall-Backup-\(RegisterExport.dateStamp(.now))"
     }
 
     private func exportBackup() {

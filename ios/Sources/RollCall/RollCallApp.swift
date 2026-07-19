@@ -11,8 +11,12 @@ struct RollCallApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
-                .dynamicTypeSize(TextSizePreference(rawValue: textSizeRaw)?.override)
+            let pref = TextSizePreference(rawValue: textSizeRaw) ?? .system
+            if let size = pref.override {
+                RootView().dynamicTypeSize(size)
+            } else {
+                RootView()
+            }
         }
         .modelContainer(container)
     }

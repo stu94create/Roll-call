@@ -10,6 +10,18 @@ enum RegisterExport {
         let fileName: String
     }
 
+    /// A stable "yyyy-MM-dd" stamp, locale-independent, for filenames and CSV.
+    private static let stampFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyy-MM-dd"
+        return f
+    }()
+
+    static func dateStamp(_ date: Date) -> String {
+        stampFormatter.string(from: date)
+    }
+
     static func subject(for session: Session) -> String {
         let groupName = session.group?.name ?? "Register"
         let date = session.date.formatted(.dateTime.day().month().year())
@@ -54,7 +66,7 @@ enum RegisterExport {
             ($0.member?.name ?? "").localizedCaseInsensitiveCompare($1.member?.name ?? "") == .orderedAscending
         }
         var rows = ["Name,Status,Date,Group,Subject"]
-        let date = session.date.formatted(.iso8601.year().month().day())
+        let date = dateStamp(session.date)
         let group = csvEscape(session.group?.name ?? "")
         let subject = csvEscape(session.subjectTitle)
         for mark in marks {
@@ -66,7 +78,7 @@ enum RegisterExport {
 
     static func csvAttachment(for session: Session) -> Attachment? {
         guard let data = csv(for: session).data(using: .utf8) else { return nil }
-        let date = session.date.formatted(.iso8601.year().month().day())
+        let date = dateStamp(session.date)
         let safeGroup = (session.group?.name ?? "register")
             .replacingOccurrences(of: " ", with: "-")
             .filter { $0.isLetter || $0.isNumber || $0 == "-" }

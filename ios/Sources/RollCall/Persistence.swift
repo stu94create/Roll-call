@@ -28,7 +28,6 @@ enum Persistence {
     static func makeContainer(cloudEnabled: Bool) -> ModelContainer {
         let configuration = ModelConfiguration(
             schema: schema,
-            isStoredInMemoryOnly: false,
             cloudKitDatabase: cloudEnabled ? .automatic : .none
         )
 
@@ -40,7 +39,6 @@ enum Persistence {
             // back to a local store so the app is never dead on launch.
             let localFallback = ModelConfiguration(
                 schema: schema,
-                isStoredInMemoryOnly: false,
                 cloudKitDatabase: .none
             )
             do {
