@@ -3,24 +3,15 @@
 <plist version="1.0">
 <dict>
 	<!--
-	  iCloud / CloudKit entitlements.
-	  These only take effect on a SIGNED build (TestFlight). The unsigned
-	  Simulator workflow disables signing, so they are ignored there and the app
-	  runs against a purely local SwiftData store.
-	  The container id must match the one enabled for your App ID and the one
-	  referenced in PersistenceController.
+	  No special capabilities for now, so App Store / TestFlight signing needs
+	  zero extra setup. The app runs against a purely local SwiftData store.
+
+	  To enable iCloud sync across the user's devices LATER: add the iCloud +
+	  CloudKit capability to the App ID in the Apple Developer portal, create the
+	  container iCloud.com.stu94create.rollcall, then restore these keys:
+	    com.apple.developer.icloud-container-identifiers -> [iCloud.com.stu94create.rollcall]
+	    com.apple.developer.icloud-services              -> [CloudKit]
+	  (The in-app iCloud toggle already falls back to local storage until then.)
 	-->
-	<key>com.apple.developer.icloud-container-identifiers</key>
-	<array>
-		<string>iCloud.com.stu94create.rollcall</string>
-	</array>
-	<key>com.apple.developer.icloud-services</key>
-	<array>
-		<string>CloudKit</string>
-	</array>
-	<key>com.apple.developer.ubiquity-kvstore-identifier</key>
-	<string>$(TeamIdentifierPrefix)com.stu94create.rollcall</string>
-	<key>aps-environment</key>
-	<string>production</string>
 </dict>
 </plist>
