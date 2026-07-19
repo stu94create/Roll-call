@@ -1,21 +1,19 @@
 # Codemagic cloud-build configuration.
 #
-# Codemagic runs builds on real macOS machines in the cloud, so you never need
-# a Mac of your own. Two workflows are defined:
+# The native iOS app lives in the `ios/` subdirectory of this branch (the repo
+# root holds the original Roll-Call PWA, which these builds ignore). Codemagic
+# only auto-detects codemagic.yaml at the repo ROOT, so this file lives here and
+# each build step `cd ios` before running the iOS tooling.
 #
-#   1. ios-simulator-build  — runs on every push with NO credentials required.
-#                             Proves the app compiles. Produces a .app you can
-#                             download. This is the one that works out of the box.
-#
-#   2. ios-testflight       — builds a SIGNED app and uploads it to TestFlight so
-#                             you can install it on your iPhone. Requires a one-time
-#                             setup (Apple Developer Program + an App Store Connect
-#                             API key added to Codemagic). Fill in the marked values,
-#                             then trigger it manually or on a tag.
+# Two workflows:
+#   1. ios-simulator-build — runs on every push, NO credentials needed. Proves
+#                            the app compiles. This is the one to start with.
+#   2. ios-testflight       — builds a SIGNED app and uploads it to TestFlight.
+#                            Requires the one-time Apple setup noted in workflow 2.
 
 workflows:
   # ---------------------------------------------------------------------------
-  # 1. Unsigned Simulator build — zero setup, green immediately.
+  # 1. Unsigned Simulator build — zero setup, just checks it compiles.
   # ---------------------------------------------------------------------------
   ios-simulator-build:
     name: iOS Simulator Build (no signing)
@@ -32,9 +30,11 @@ workflows:
           brew install xcodegen
       - name: Generate Xcode project
         script: |
+          cd ios
           xcodegen generate
       - name: Build for iOS Simulator (code signing disabled)
         script: |
+          cd ios
           xcodebuild build \
             -project RollCall.xcodeproj \
             -scheme RollCall \
@@ -45,64 +45,62 @@ workflows:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY=""
     artifacts:
-      - build/Build/Products/Debug-iphonesimulator/*.app
+      - ios/build/Build/Products/Debug-iphonesimulator/*.app
 
   # ---------------------------------------------------------------------------
   # 2. Signed TestFlight build — installs on your real iPhone.
   #
   # ONE-TIME SETUP before this workflow will run:
   #   a. Join the Apple Developer Program (~$99/yr).
-  #   b. In App Store Connect, create an app record with bundle id
-  #      com.stu94create.rollcall  (must match project.yml).
-  #   c. Enable the CloudKit container  iCloud.com.stu94create.rollcall  for that
-  #      app id (Certificates, Identifiers & Profiles -> your App ID -> iCloud).
-  #   d. Create an App Store Connect API key and add it to Codemagic as an
-  #      "App Store Connect" integration named  codemagic  (Teams -> Integrations).
-  #   e. Replace APP_STORE_APPLE_ID / BUNDLE_ID below if you change them.
-  #
-  # Codemagic auto-manages signing certificates/profiles from the API key, so you
-  # never touch certificates by hand and never need a Mac.
+  #   b. In App Store Connect, create an app with bundle id
+  #      com.stu94create.rollcall  (must match ios/project.yml).
+  #   c. Enable the CloudKit container  iCloud.com.stu94create.rollcall  for it.
+  #   d. Add an App Store Connect API key to Codemagic as an integration named
+  #      "codemagic" (Teams -> Integrations -> App Store Connect).
+  #   e. Put your app's Apple ID in APP_STORE_APPLE_ID below.
+  # Codemagic then manages signing automatically — no Mac, no certificates by hand.
   # ---------------------------------------------------------------------------
   ios-testflight:
     name: iOS TestFlight (signed)
     instance_type: mac_mini_m2
     max_build_duration: 60
     integrations:
-      app_store_connect: codemagic       # <- the integration name from step (d)
+      app_store_connect: codemagic
     environment:
       xcode: latest
       ios_signing:
         distribution_type: app_store
         bundle_identifier: com.stu94create.rollcall
       vars:
-        BUNDLE_ID: "com.stu94create.rollcall"
-        APP_STORE_APPLE_ID: "0000000000"  # <- your app's Apple ID from App Store Connect
-      groups:
-        - appstore_credentials            # optional: any extra env vars you add
+        APP_STORE_APPLE_ID: "0000000000"   # <- your app's Apple ID from App Store Connect
     triggering:
       events:
-        - tag                             # build TestFlight releases from git tags
+        - tag
     scripts:
       - name: Install XcodeGen
         script: |
           brew install xcodegen
       - name: Generate Xcode project
         script: |
+          cd ios
           xcodegen generate
       - name: Set up signing
         script: |
+          cd ios
           xcode-project use-profiles
       - name: Increment build number
         script: |
+          cd ios
           LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" || echo 0)
           agvtool new-version -all $(($LATEST + 1))
       - name: Build signed archive (.ipa)
         script: |
+          cd ios
           xcode-project build-ipa \
             --project RollCall.xcodeproj \
             --scheme RollCall
     artifacts:
-      - build/ios/ipa/*.ipa
+      - ios/build/ios/ipa/*.ipa
     publishing:
       app_store_connect:
         auth: integration
