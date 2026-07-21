@@ -1,0 +1,14 @@
+# XcodeGen generates these — never committed.
+*.xcodeproj
+Sources/RollCall/Info.plist
+
+# Xcode / build artifacts
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+.DS_Store
+
+# Swift Package Manager
+.swiftpm/
+.build/

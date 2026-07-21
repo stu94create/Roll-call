@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!--
+	  No special capabilities for now, so App Store / TestFlight signing needs
+	  zero extra setup. The app runs against a purely local SwiftData store.
+
+	  To enable iCloud sync across the user's devices LATER: add the iCloud +
+	  CloudKit capability to the App ID in the Apple Developer portal, create the
+	  container iCloud.com.stu94create.rollcall, then restore these keys:
+	    com.apple.developer.icloud-container-identifiers -> [iCloud.com.stu94create.rollcall]
+	    com.apple.developer.icloud-services              -> [CloudKit]
+	  (The in-app iCloud toggle already falls back to local storage until then.)
+	-->
+</dict>
+</plist>
